@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRoute, Link } from "wouter";
 import { gsap } from "gsap";
 import { useQuery } from "@tanstack/react-query";
@@ -8,15 +8,6 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import CategorySidebar from "@/components/CategorySidebar";
 import type { Article } from "@shared/schema";
-import articleImage1 from "@assets/generated_images/Corporate_building_article_image_8b8034ea.png";
-import articleImage2 from "@assets/generated_images/City_skyline_article_image_2c04a75a.png";
-
-// TODO: Remove mock image mapping when real images are available
-const imageMap: Record<string, string> = {
-  "1": articleImage1,
-  "2": articleImage2,
-  "3": articleImage1,
-};
 
 export default function ArticlePage() {
   const [match, params] = useRoute("/article/:slug");
@@ -24,6 +15,12 @@ export default function ArticlePage() {
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   const slug = params?.slug;
+  // Image loaded state must be declared before any early returns to keep hooks order consistent
+  const [imgLoaded, setImgLoaded] = useState(false);
+  // Reset image loaded state whenever the slug changes (unconditional hook before any early returns)
+  useEffect(() => {
+    setImgLoaded(false);
+  }, [slug]);
   
   // Fetch article by slug from API
   const { data: article, isLoading, error } = useQuery<Article>({
@@ -115,7 +112,7 @@ export default function ArticlePage() {
     );
   }
 
-  const imageUrl = imageMap[article.id] || articleImage1;
+  const imageUrl = article.imageUrl || "/api/placeholder/800/450";
 
   return (
     <div className="min-h-screen">
@@ -158,28 +155,51 @@ export default function ArticlePage() {
                 </div>
               </header>
 
-              {/* Article Image */}
-              <div className="mb-8">
+              {/* Article Image (original thumbnail) with shimmer while loading */}
+              <div className="mb-8 relative">
+                {!imgLoaded && (
+                  <div className="absolute inset-0 rounded-lg overflow-hidden">
+                    <div className="w-full h-64 md:h-96 bg-muted animate-pulse" />
+                  </div>
+                )}
                 <img
                   src={imageUrl}
                   alt={article.title}
-                  className="w-full h-64 md:h-96 object-cover rounded-lg"
+                  className={`w-full h-64 md:h-96 object-cover rounded-lg transition-opacity duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
                   data-testid="img-article-main"
+                  onLoad={() => setImgLoaded(true)}
                 />
               </div>
 
               {/* Article Content */}
               <div className="prose prose-lg max-w-none" data-testid="text-article-content">
-                <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-                  {article.excerpt}
-                </p>
-                <div className="text-foreground leading-relaxed">
-                  {article.content.split('\n').map((paragraph, index) => (
-                    <p key={index} className="mb-4">
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
+                {article.content ? (
+                  <div className="text-foreground leading-relaxed">
+                    {article.content.split('\n').map((paragraph, index) => (
+                      <p key={index} className="mb-4">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-lg text-muted-foreground leading-relaxed mb-6">
+                    {article.excerpt}
+                  </p>
+                )}
+
+                {"sourceUrl" in article && article.sourceUrl && (
+                  <div className="mt-6">
+                    <a
+                      href={article.sourceUrl as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-primary hover:underline"
+                      data-testid="link-read-full-article"
+                    >
+                      Read the full article at the source
+                    </a>
+                  </div>
+                )}
               </div>
             </article>
           </div>

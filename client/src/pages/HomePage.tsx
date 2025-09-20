@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useQuery } from "@tanstack/react-query";
-import HeroSection from "@/components/HeroSection";
+import TopHeadlinesSlider from "@/components/TopHeadlinesSlider";
 import ArticleCard from "@/components/ArticleCard";
 import CategorySidebar from "@/components/CategorySidebar";
 import type { Article } from "@shared/schema";
@@ -64,11 +64,8 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <HeroSection 
-        title="Lorem ipsum dolor sit amet, consectetur adipiscing elit"
-        subtitle="Stay informed with the latest breaking news and comprehensive coverage"
-      />
+      {/* Top Headlines Slider */}
+      <TopHeadlinesSlider />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

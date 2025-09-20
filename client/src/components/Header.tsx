@@ -1,17 +1,55 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Search, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Category } from "@shared/news-schema";
 
-const categories: Category[] = ["Politics", "Sports", "Tech", "Entertainment"];
+const categories: Category[] = ["Business", "Sports", "Tech", "Entertainment"];
 
 export default function Header() {
   const [location] = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hide on scroll down, reveal on scroll up
+    if (headerRef.current) {
+      let lastY = window.scrollY;
+      const show = () => gsap.to(headerRef.current, { y: 0, duration: 0.25, ease: "power2.out" });
+      const hide = () => gsap.to(headerRef.current, { y: -80, duration: 0.25, ease: "power2.out" });
+
+      ScrollTrigger.create({
+        start: 0,
+        end: () => document.body.scrollHeight,
+        onUpdate: () => {
+          const y = window.scrollY;
+          if (y < 10 || y < lastY) {
+            show();
+          } else {
+            hide();
+          }
+          lastY = y;
+        },
+      });
+    }
+
+    // Subtle entrance for nav items on first paint
+    if (navRef.current) {
+      gsap.fromTo(
+        navRef.current.children,
+        { y: 8, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, stagger: 0.06, ease: "power2.out" }
+      );
+    }
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +60,7 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-background border-b border-border sticky top-0 z-50">
+    <header ref={headerRef} className="bg-background border-b border-border sticky top-0 z-50 will-change-transform">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -31,7 +69,18 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav ref={navRef} className="hidden md:flex items-center space-x-8">
+            <Link
+              href="/"
+              className={`text-sm font-medium transition-colors hover:text-primary ${
+                location === `/`
+                  ? "text-primary"
+                  : "text-muted-foreground"
+              }`}
+              data-testid="link-nav-home"
+            >
+              Home
+            </Link>
             {categories.map((category) => (
               <Link
                 key={category}
@@ -50,20 +99,20 @@ export default function Header() {
 
           {/* Search Bar */}
           <div className="hidden md:flex items-center">
-            <form onSubmit={handleSearch} className="relative">
+            <form onSubmit={handleSearch} className="flex items-center flex-nowrap" data-testid="form-search-desktop">
               <Input
                 type="search"
                 placeholder="Search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 pr-10"
+                className="w-64 rounded-r-none"
                 data-testid="input-search"
               />
               <Button
                 type="submit"
-                variant="ghost"
+                variant="default"
                 size="icon"
-                className="absolute right-0 top-0 h-full"
+                className="rounded-l-none"
                 data-testid="button-search"
               >
                 <Search className="h-4 w-4" />
@@ -86,26 +135,36 @@ export default function Header() {
         {/* Mobile Menu */}
         {isMenuOpen && (
           <div className="md:hidden py-4 space-y-4">
-            <form onSubmit={handleSearch} className="relative">
+            <form onSubmit={handleSearch} className="flex items-center flex-nowrap" data-testid="form-search-mobile">
               <Input
                 type="search"
                 placeholder="Search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pr-10"
+                className="w-full rounded-r-none"
                 data-testid="input-search-mobile"
               />
               <Button
                 type="submit"
-                variant="ghost"
+                variant="default"
                 size="icon"
-                className="absolute right-0 top-0 h-full"
+                className="rounded-l-none"
                 data-testid="button-search-mobile"
               >
                 <Search className="h-4 w-4" />
               </Button>
             </form>
             <nav className="space-y-2">
+              <Link
+                href="/"
+                className={`block py-2 text-sm font-medium transition-colors hover:text-primary ${
+                  location === `/` ? "text-primary" : "text-muted-foreground"
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+                data-testid="link-category-mobile-home"
+              >
+                Home
+              </Link>
               {categories.map((category) => (
                 <Link
                   key={category}

@@ -1,12 +1,42 @@
+import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function Footer() {
+  const rootRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    if (gridRef.current) {
+      const items = gridRef.current.children;
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          stagger: 0.12,
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: "top 85%",
+            once: true,
+          },
+        }
+      );
+    }
+  }, []);
+
   return (
-    <footer className="bg-card border-t border-border mt-16">
+    <footer ref={rootRef} className="bg-card border-t border-border mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Company Info */}
           <div>
             <h3 className="text-lg font-semibold text-card-foreground mb-4">Infinite News</h3>
@@ -62,8 +92,8 @@ export default function Footer() {
             <h3 className="text-lg font-semibold text-card-foreground mb-4">Categories</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/category/politics" className="text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-politics">
-                  Politics
+                <Link href="/category/business" className="text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-business">
+                  Business
                 </Link>
               </li>
               <li>

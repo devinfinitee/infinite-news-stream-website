@@ -18,6 +18,7 @@ export const articles = pgTable("articles", {
   author: text("author").notNull(),
   publishedAt: timestamp("published_at").notNull().defaultNow(),
   imageUrl: text("image_url").notNull(),
+  sourceUrl: text("source_url"),
   slug: text("slug").notNull().unique(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

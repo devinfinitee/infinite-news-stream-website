@@ -1,0 +1,5 @@
+# Copy this file to .env and set your NewsAPI key
+# Do NOT commit your actual .env
+
+# NewsAPI key
+NEWSAPI_KEY=

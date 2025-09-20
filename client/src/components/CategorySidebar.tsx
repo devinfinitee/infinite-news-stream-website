@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import type { Category } from "@shared/news-schema";
 
-const categories: Category[] = ["Politics", "Sports", "Tech", "Entertainment"];
+const categories: Category[] = ["Business", "Sports", "Tech", "Entertainment"];
 
 export default function CategorySidebar() {
   const [location] = useLocation();
